@@ -1,0 +1,5 @@
+{
+  "name": "FuelSense",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "forwardPorts": [8080]
+}

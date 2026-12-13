@@ -1,0 +1,11 @@
+{
+  "name": "fuelsense",
+  "version": "1.0.0",
+  "description": "Recommends the best fuel-feasible station using travel time and simulated queue wait.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx http-server . -p 8080 -c-1"
+  }
+}
