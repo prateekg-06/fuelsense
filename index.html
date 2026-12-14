@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FuelSense — Best Fuel-Feasible Station</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <h1>FuelSense</h1>
+      <p class="subtitle">
+        Find a fuel station you can safely reach with the lowest combined travel and queue time.
+      </p>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <section id="status-banner" class="status-banner" role="status" aria-live="polite">
+      <p id="status-message">Detecting your location…</p>
+      <button id="retry-btn" type="button" class="btn btn-secondary" hidden>
+        Retry location
+      </button>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="card map-card">
+        <div id="map" class="map-container" aria-label="Map of nearby fuel stations"></div>
+      </div>
+
+      <div class="card form-card">
+        <h2>Vehicle Details</h2>
+        <p class="form-hint">Petrol and diesel vehicles only.</p>
+
+        <form id="vehicle-form" novalidate>
+          <div class="field">
+            <label for="mileage">Vehicle mileage (km/l)</label>
+            <input
+              id="mileage"
+              name="mileage"
+              type="number"
+              step="any"
+              min="0.1"
+              max="100"
+              placeholder="e.g. 15"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="remaining-fuel">Remaining fuel (litres)</label>
+            <input
+              id="remaining-fuel"
+              name="remainingFuel"
+              type="number"
+              step="any"
+              min="0"
+              max="200"
+              placeholder="e.g. 3"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="safety-factor">Safety factor (optional, default 0.8)</label>
+            <input
+              id="safety-factor"
+              name="safetyFactor"
+              type="number"
+              step="0.05"
+              min="0.1"
+              max="1"
+              placeholder="0.8"
+            />
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <button id="find-btn" type="submit" class="btn btn-primary" disabled>
+            Find best station
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section id="recommendation-section" class="card recommendation-card" hidden>
+      <div class="section-header">
+        <h2>Recommended Station</h2>
+        <span class="badge-simulated">Simulated queue data</span>
+      </div>
+
+      <h3 id="rec-name" class="rec-name"></h3>
+      <p id="rec-explanation" class="rec-explanation"></p>
+
+      <dl class="rec-metrics">
+        <div class="metric">
+          <dt>Road distance</dt>
+          <dd id="rec-distance">—</dd>
+        </div>
+        <div class="metric">
+          <dt>Travel time</dt>
+          <dd id="rec-travel">—</dd>
+        </div>
+        <div class="metric">
+          <dt>Fuel needed / available</dt>
+          <dd id="rec-fuel">—</dd>
+        </div>
+        <div class="metric">
+          <dt>
+            Queue &amp; bays
+            <span class="badge-simulated">Simulated queue data</span>
+          </dt>
+          <dd id="rec-queue">—</dd>
+        </div>
+        <div class="metric">
+          <dt>
+            Estimated wait
+            <span class="badge-simulated">Simulated queue data</span>
+          </dt>
+          <dd id="rec-wait">—</dd>
+        </div>
+        <div class="metric">
+          <dt>Queue confidence</dt>
+          <dd id="rec-confidence">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="results-section" class="card results-card" hidden>
+      <div class="section-header">
+        <h2>All Nearby Stations</h2>
+        <span class="badge-simulated">Simulated queue data</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th>Station</th>
+              <th>Road (km)</th>
+              <th>Travel (min)</th>
+              <th>Vehicles waiting <span class="badge-simulated">Simulated queue data</span></th>
+              <th>Bays</th>
+              <th>Wait (min) <span class="badge-simulated">Simulated queue data</span></th>
+              <th>Total (min)</th>
+              <th>Feasible</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>
+        Queue data is simulated. OpenStreetMap data may be incomplete or outdated.
+        OSRM gives no live traffic. Map data from OpenStreetMap contributors.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
