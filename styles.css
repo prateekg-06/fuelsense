@@ -209,15 +209,36 @@ body {
   margin-bottom: 0.75rem;
 }
 
-.badge-simulated {
+.badge-simulated,
+.badge-mixed,
+.badge-reported {
   display: inline-block;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  background: var(--badge-bg);
-  color: var(--badge-text);
   font-size: 0.75rem;
   font-weight: 600;
   vertical-align: middle;
+}
+
+.badge-simulated {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.badge-mixed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-reported {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.reports-notice {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .recommendation-card {

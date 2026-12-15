@@ -8,6 +8,7 @@ import {
   validateFeasibilityInput,
 } from './feasibility.js';
 import { simulateQueue, estimateWait } from './queue.js';
+import { blendQueueData } from './blend.js';
 import {
   calculateTotalExpectedTime,
   rankStations,
@@ -19,6 +20,7 @@ import {
   signOut,
   getCurrentUser,
   submitQueueReport,
+  fetchRecentReports,
 } from './reports.js';
 
 const statusBanner = document.getElementById('status-banner');
@@ -32,6 +34,7 @@ const formError = document.getElementById('form-error');
 const findBtn = document.getElementById('find-btn');
 
 const recommendationSection = document.getElementById('recommendation-section');
+const recDataBadge = document.getElementById('rec-data-badge');
 const recName = document.getElementById('rec-name');
 const recExplanation = document.getElementById('rec-explanation');
 const recDistance = document.getElementById('rec-distance');
@@ -42,6 +45,7 @@ const recWait = document.getElementById('rec-wait');
 const recConfidence = document.getElementById('rec-confidence');
 
 const resultsSection = document.getElementById('results-section');
+const reportsNotice = document.getElementById('reports-notice');
 const resultsTbody = document.getElementById('results-tbody');
 
 const reportPanel = document.getElementById('report-panel');
@@ -180,15 +184,27 @@ function drawRouteLine(latLngs) {
   map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
 }
 
+function getBadgeClass(label) {
+  if (label === 'Recently reported') {
+    return 'badge-reported';
+  }
+  if (label === 'Mixed') {
+    return 'badge-mixed';
+  }
+  return 'badge-simulated';
+}
+
 function renderRecommendation(winner, explanation, remainingFuel) {
+  recDataBadge.textContent = winner.queueLabel;
+  recDataBadge.className = getBadgeClass(winner.queueLabel);
   recName.textContent = winner.name;
   recExplanation.textContent = explanation;
   recDistance.textContent = `${formatNumber(winner.roadDistanceKm, 2)} km`;
   recTravel.textContent = `${formatNumber(winner.travelTimeMinutes, 1)} min`;
   recFuel.textContent = `${formatNumber(winner.fuelRequired, 2)} L / ${formatNumber(remainingFuel, 2)} L`;
-  recQueue.textContent = `${winner.queue.vehiclesWaiting} waiting, ${winner.queue.activeBays} bays`;
+  recQueue.textContent = `${formatNumber(winner.blendedQueue.vehiclesWaiting, 1)} waiting, ${winner.blendedQueue.activeBays} bays`;
   recWait.textContent = `${formatNumber(winner.waitTimeMinutes, 1)} min`;
-  recConfidence.textContent = winner.queue.confidence;
+  recConfidence.textContent = winner.queueConfidence;
   recommendationSection.hidden = false;
 }
 
@@ -233,10 +249,11 @@ function renderComparisonTable(evaluatedStations, recommendedId) {
         <td>${escapeHtml(station.name)}</td>
         <td>${roadText}</td>
         <td>${travelText}</td>
-        <td>${station.queue.vehiclesWaiting}</td>
-        <td>${station.queue.activeBays}</td>
+        <td>${formatNumber(station.blendedQueue.vehiclesWaiting, 1)}</td>
+        <td>${station.blendedQueue.activeBays}</td>
         <td>${waitText}</td>
         <td>${totalText}</td>
+        <td><span class="${getBadgeClass(station.queueLabel)}">${escapeHtml(station.queueLabel)}</span></td>
         <td>${escapeHtml(feasibleText)}</td>
       </tr>`;
     })
@@ -448,8 +465,34 @@ async function handleFormSubmit(event) {
   }
 
   const now = new Date();
+  const reportsResult = await fetchRecentReports(
+    routedStations.map((s) => s.id),
+    now,
+  );
+
+  const reportsByStation = new Map();
+  for (const report of reportsResult.reports ?? []) {
+    if (!reportsByStation.has(report.stationId)) {
+      reportsByStation.set(report.stationId, []);
+    }
+    reportsByStation.get(report.stationId).push(report);
+  }
+
+  if (reportsNotice) {
+    if (reportsResult.unavailable) {
+      reportsNotice.textContent =
+        'Crowdsourced queue reports are unavailable; showing simulated queue data.';
+      reportsNotice.hidden = false;
+    } else {
+      reportsNotice.textContent = '';
+      reportsNotice.hidden = true;
+    }
+  }
+
   const evaluatedStations = routedStations.map((station) => {
-    const queue = simulateQueue(station.id, now);
+    const simulated = simulateQueue(station.id, now);
+    const stationReports = reportsByStation.get(station.id) ?? [];
+    const blendedQueue = blendQueueData(simulated, stationReports);
     const feasible = station.routeAvailable
       ? isStationFeasible(
           station.roadDistanceKm,
@@ -462,9 +505,9 @@ async function handleFormSubmit(event) {
       ? calculateFuelRequired(station.roadDistanceKm, mileage)
       : null;
     const waitTimeMinutes = estimateWait(
-      queue.vehiclesWaiting,
-      queue.activeBays,
-      queue.averageServiceTime,
+      blendedQueue.vehiclesWaiting,
+      blendedQueue.activeBays,
+      blendedQueue.averageServiceTime,
     );
     const totalTimeMinutes =
       station.routeAvailable && feasible
@@ -473,7 +516,10 @@ async function handleFormSubmit(event) {
 
     return {
       ...station,
-      queue,
+      queue: simulated,
+      blendedQueue,
+      queueLabel: blendedQueue.label,
+      queueConfidence: blendedQueue.confidence,
       feasible,
       fuelRequired,
       waitTimeMinutes,

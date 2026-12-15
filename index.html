@@ -91,7 +91,7 @@
     <section id="recommendation-section" class="card recommendation-card" hidden>
       <div class="section-header">
         <h2>Recommended Station</h2>
-        <span class="badge-simulated">Simulated queue data</span>
+        <span id="rec-data-badge" class="badge-simulated">Simulated</span>
       </div>
 
       <h3 id="rec-name" class="rec-name"></h3>
@@ -111,17 +111,11 @@
           <dd id="rec-fuel">—</dd>
         </div>
         <div class="metric">
-          <dt>
-            Queue &amp; bays
-            <span class="badge-simulated">Simulated queue data</span>
-          </dt>
+          <dt>Queue &amp; bays</dt>
           <dd id="rec-queue">—</dd>
         </div>
         <div class="metric">
-          <dt>
-            Estimated wait
-            <span class="badge-simulated">Simulated queue data</span>
-          </dt>
+          <dt>Estimated wait</dt>
           <dd id="rec-wait">—</dd>
         </div>
         <div class="metric">
@@ -134,8 +128,8 @@
     <section id="results-section" class="card results-card" hidden>
       <div class="section-header">
         <h2>All Nearby Stations</h2>
-        <span class="badge-simulated">Simulated queue data</span>
       </div>
+      <p id="reports-notice" class="reports-notice" hidden></p>
 
       <div class="table-wrapper">
         <table id="results-table">
@@ -144,10 +138,11 @@
               <th>Station</th>
               <th>Road (km)</th>
               <th>Travel (min)</th>
-              <th>Vehicles waiting <span class="badge-simulated">Simulated queue data</span></th>
+              <th>Vehicles waiting</th>
               <th>Bays</th>
-              <th>Wait (min) <span class="badge-simulated">Simulated queue data</span></th>
+              <th>Wait (min)</th>
               <th>Total (min)</th>
+              <th>Data</th>
               <th>Feasible</th>
             </tr>
           </thead>
@@ -236,7 +231,7 @@
   <footer class="app-footer">
     <div class="container">
       <p>
-        Queue data is simulated. OpenStreetMap data may be incomplete or outdated.
+        Queue figures are simulated unless marked as reported. OpenStreetMap data may be incomplete or outdated.
         OSRM gives no live traffic. Map data from OpenStreetMap contributors.
       </p>
     </div>

@@ -159,4 +159,21 @@ describe('ranking', () => {
     assert.equal(calculateTotalExpectedTime(null, 5), null);
     assert.equal(calculateTotalExpectedTime(5, null), null);
   });
+
+  it('names the station data label in the explanation sentence', () => {
+    const ranked = rankStations([
+      {
+        id: 'R',
+        name: 'Reported Pump',
+        routeAvailable: true,
+        feasible: true,
+        roadDistanceKm: 2,
+        travelTimeMinutes: 4,
+        waitTimeMinutes: 3,
+        queueLabel: 'Recently reported',
+      },
+    ]);
+    const sentence = explainRecommendation(ranked);
+    assert.ok(sentence.includes('recently reported wait'));
+  });
 });

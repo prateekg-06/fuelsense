@@ -94,6 +94,7 @@ export function explainRecommendation(
   const travel = formatMinutes(winner.travelTimeMinutes);
   const wait = formatMinutes(winner.waitTimeMinutes);
   const total = formatMinutes(winner.totalTimeMinutes);
+  const dataLabel = (winner.queueLabel || 'Simulated').toLowerCase();
 
   const candidates = Array.isArray(allStations) ? allStations : rankedStations;
   let nearestReachable = null;
@@ -133,8 +134,8 @@ export function explainRecommendation(
     nearestReachable.roadDistanceKm < winner.roadDistanceKm
   ) {
     const nearestTotal = formatMinutes(nearestReachable.totalTimeMinutes);
-    return `${winner.name} is recommended (${travel} min travel + ${wait} min simulated wait = ${total} min total), beating the nearest reachable station, ${nearestReachable.name} (${nearestTotal} min total).`;
+    return `${winner.name} is recommended (${travel} min travel + ${wait} min ${dataLabel} wait = ${total} min total), beating the nearest reachable station, ${nearestReachable.name} (${nearestTotal} min total).`;
   }
 
-  return `${winner.name} is recommended (${travel} min travel + ${wait} min simulated wait = ${total} min total).`;
+  return `${winner.name} is recommended (${travel} min travel + ${wait} min ${dataLabel} wait = ${total} min total).`;
 }
