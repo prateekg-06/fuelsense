@@ -59,6 +59,16 @@ Wait time (baseline) = (vehicles waiting / active bays) x average service time. 
 
 Examples: 10 waiting, 2 bays, 3 min gives 15 min. 3 waiting, 3 bays, 4 min gives 4 min. 1 waiting, 2 bays, 3 min gives 1.5 min.
 
+### Wait model: M/M/c (src/mmc.js, pure)
+
+Models random arrivals ($\lambda$), random service times ($S$), and $c$ identical first-come-first-served bays using an M/M/c queue, while keeping the baseline formula in `src/queue.js` for comparison (`estimateWait(..., 'baseline')`).
+
+- `erlangC(c, a)`: probability an arriving vehicle waits (numerically stable recurrence; returns `0` when $a = 0$, `null` when $\rho = a / c \ge 1$ or inputs are invalid).
+- `expectedWaitMmc({ arrivalsPerMin, avgServiceMin, bays })`: expected queue wait time before service starts, $\text{ErlangC} \times S / (c - a)$ (`null` when unstable or invalid).
+- `expectedQueueLength({ arrivalsPerMin, avgServiceMin, bays })`: expected number of vehicles waiting, $\lambda \times \text{expectedWaitMmc}$ (Little's law).
+- `inferArrivalRate({ vehiclesWaiting, avgServiceMin, bays })`: bisects utilisation $\rho \in [0, 0.9999]$ to find $\lambda$ matching `vehiclesWaiting` (returns `0` when `vehiclesWaiting` is `0`, `null` if invalid).
+- `estimateWaitMmcFromQueue(vehiclesWaiting, activeBays, avgServiceMin)`: infers $\lambda$ and returns `expectedWaitMmc`, matching the baseline function's parameter order.
+
 ### Ranking (src/ranking.js, pure)
 
 Total expected time = travel time + wait time (unavailable if either is unavailable). Each station evaluated by the app carries: route available, feasible, road distance in km, travel time in minutes, wait time in minutes. Ranking drops stations with no route, not feasible, or no wait time; computes totals; sorts by lowest total, with ties going to the shorter road distance. Returns the sorted list.

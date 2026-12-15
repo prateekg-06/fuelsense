@@ -7,7 +7,7 @@ import {
   isStationFeasible,
   validateFeasibilityInput,
 } from './feasibility.js';
-import { simulateQueue } from './queue.js';
+import { simulateQueue, estimateWait } from './queue.js';
 import {
   calculateTotalExpectedTime,
   rankStations,
@@ -330,7 +330,11 @@ async function handleFormSubmit(event) {
     const fuelRequired = station.routeAvailable
       ? calculateFuelRequired(station.roadDistanceKm, mileage)
       : null;
-    const waitTimeMinutes = queue.waitMinutes;
+    const waitTimeMinutes = estimateWait(
+      queue.vehiclesWaiting,
+      queue.activeBays,
+      queue.averageServiceTime,
+    );
     const totalTimeMinutes =
       station.routeAvailable && feasible
         ? calculateTotalExpectedTime(station.travelTimeMinutes, waitTimeMinutes)

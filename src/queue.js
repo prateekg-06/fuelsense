@@ -1,3 +1,5 @@
+import { estimateWaitMmcFromQueue } from './mmc.js';
+
 /**
  * Computes a deterministic 32-bit unsigned FNV-1a hash for a string.
  * @param {string} value - Input string (e.g. station id).
@@ -81,6 +83,35 @@ export function calculateBaselineWaitTime(
 }
 
 /**
+ * Alias for the baseline wait-time formula.
+ */
+export const estimateWaitMin = calculateBaselineWaitTime;
+
+/**
+ * Estimates queue wait time in minutes using the selected wait model.
+ * Defaults to 'mmc' and supports 'baseline' for comparison.
+ * @param {number} vehiclesWaiting
+ * @param {number} activeBays
+ * @param {number} avgServiceMin
+ * @param {'mmc'|'baseline'} [model='mmc']
+ * @returns {number|null} Wait time in minutes, or null when unavailable.
+ */
+export function estimateWait(
+  vehiclesWaiting,
+  activeBays,
+  avgServiceMin,
+  model = 'mmc',
+) {
+  if (model === 'baseline') {
+    return calculateBaselineWaitTime(vehiclesWaiting, activeBays, avgServiceMin);
+  }
+  if (model === 'mmc') {
+    return estimateWaitMmcFromQueue(vehiclesWaiting, activeBays, avgServiceMin);
+  }
+  return null;
+}
+
+/**
  * Computes confidence label based on observation age.
  * Observations older than 30 minutes get confidence "very low".
  * @param {Date|string|number} observedAt - Observation timestamp.
@@ -114,7 +145,7 @@ export function getQueueConfidence(observedAt, now = new Date()) {
  *   waitMinutes: number|null
  * }}
  */
-export function simulateQueue(stationId, now = new Date()) {
+export function simulateQueue(stationId, now = new Date(), model = 'mmc') {
   const date = now instanceof Date ? now : new Date(now);
   const hour = date.getHours();
 
@@ -131,10 +162,11 @@ export function simulateQueue(stationId, now = new Date()) {
     Math.round(baseLoad * factor * hourlyVariation),
   );
 
-  const waitMinutes = calculateBaselineWaitTime(
+  const waitMinutes = estimateWait(
     vehiclesWaiting,
     activeBays,
     averageServiceTime,
+    model,
   );
 
   const observedAt = date.toISOString();
