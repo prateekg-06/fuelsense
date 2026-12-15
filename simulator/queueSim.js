@@ -20,12 +20,19 @@ export function simulateQueue({
   customers,
   seed,
 }) {
+  if (arrivalsPerMin <= 0 || bays <= 0 || customers <= 0) {
+    return {
+      waits: new Array(Math.max(0, customers)).fill(0),
+      averageWait: 0,
+    };
+  }
+
   const rng = createRng(seed);
   const bayFreeAt = new Array(bays).fill(0);
   const waits = new Array(customers);
 
   let arrivalTime = 0;
-  const meanInterArrival = arrivalsPerMin > 0 ? 1 / arrivalsPerMin : Infinity;
+  const meanInterArrival = 1 / arrivalsPerMin;
 
   for (let i = 0; i < customers; i += 1) {
     arrivalTime += exponential(rng, meanInterArrival);
