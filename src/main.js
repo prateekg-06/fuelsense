@@ -13,6 +13,13 @@ import {
   rankStations,
   explainRecommendation,
 } from './ranking.js';
+import { isConfigured } from './config.js';
+import {
+  signInWithMagicLink,
+  signOut,
+  getCurrentUser,
+  submitQueueReport,
+} from './reports.js';
 
 const statusBanner = document.getElementById('status-banner');
 const statusMessage = document.getElementById('status-message');
@@ -36,6 +43,20 @@ const recConfidence = document.getElementById('rec-confidence');
 
 const resultsSection = document.getElementById('results-section');
 const resultsTbody = document.getElementById('results-tbody');
+
+const reportPanel = document.getElementById('report-panel');
+const authSignedOut = document.getElementById('auth-signed-out');
+const authSignedIn = document.getElementById('auth-signed-in');
+const reportEmailInput = document.getElementById('report-email');
+const magicLinkBtn = document.getElementById('magic-link-btn');
+const signedInEmail = document.getElementById('signed-in-email');
+const signOutBtn = document.getElementById('sign-out-btn');
+const reportForm = document.getElementById('report-form');
+const reportStationSelect = document.getElementById('report-station');
+const reportWaitingInput = document.getElementById('report-waiting');
+const reportBaysInput = document.getElementById('report-bays');
+const reportFeedback = document.getElementById('report-feedback');
+const reportSubmitBtn = document.getElementById('report-submit-btn');
 
 let userLocation = null;
 let stations = [];
@@ -264,9 +285,119 @@ async function loadLocationAndStations() {
   }
 
   findBtn.disabled = false;
+  populateReportStations(stations);
   setStatus(
     `Found ${stations.length} nearby fuel station${stations.length === 1 ? '' : 's'}. Enter your vehicle details to find the best station.`,
   );
+}
+
+function setReportFeedback(message, isError = false) {
+  if (!reportFeedback) {
+    return;
+  }
+  reportFeedback.textContent = message;
+  reportFeedback.classList.toggle('is-error', isError);
+  reportFeedback.hidden = !message;
+}
+
+function populateReportStations(stationList) {
+  if (!reportStationSelect) {
+    return;
+  }
+  reportStationSelect.innerHTML = '';
+  if (!Array.isArray(stationList) || stationList.length === 0) {
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = 'No stations loaded';
+    reportStationSelect.appendChild(emptyOpt);
+    if (reportSubmitBtn) {
+      reportSubmitBtn.disabled = true;
+    }
+    return;
+  }
+
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Select a station…';
+  reportStationSelect.appendChild(placeholder);
+
+  for (const station of stationList) {
+    const option = document.createElement('option');
+    option.value = station.id;
+    option.textContent = station.name;
+    reportStationSelect.appendChild(option);
+  }
+
+  if (reportSubmitBtn) {
+    reportSubmitBtn.disabled = false;
+  }
+}
+
+async function refreshAuthUi() {
+  if (!reportPanel || !isConfigured()) {
+    return;
+  }
+  const auth = await getCurrentUser();
+  if (auth.unavailable) {
+    authSignedOut.hidden = false;
+    authSignedIn.hidden = true;
+    setReportFeedback('Queue report service is unavailable.', true);
+    return;
+  }
+  if (auth.user) {
+    authSignedOut.hidden = true;
+    authSignedIn.hidden = false;
+    signedInEmail.textContent = auth.user.email ?? 'Signed-in user';
+  } else {
+    authSignedOut.hidden = false;
+    authSignedIn.hidden = true;
+    signedInEmail.textContent = '';
+  }
+}
+
+async function handleMagicLinkClick() {
+  setReportFeedback('');
+  magicLinkBtn.disabled = true;
+  const result = await signInWithMagicLink(reportEmailInput.value);
+  setReportFeedback(result.message, !result.ok);
+  magicLinkBtn.disabled = false;
+}
+
+async function handleSignOutClick() {
+  setReportFeedback('');
+  signOutBtn.disabled = true;
+  const result = await signOut();
+  setReportFeedback(result.message, !result.ok);
+  await refreshAuthUi();
+  signOutBtn.disabled = false;
+}
+
+async function handleReportSubmit(event) {
+  event.preventDefault();
+  setReportFeedback('');
+
+  const stationId = reportStationSelect.value;
+  const vehiclesWaiting =
+    reportWaitingInput.value.trim() === ''
+      ? Number.NaN
+      : Number(reportWaitingInput.value);
+  const activeBays =
+    reportBaysInput.value.trim() === ''
+      ? Number.NaN
+      : Number(reportBaysInput.value);
+
+  reportSubmitBtn.disabled = true;
+  const result = await submitQueueReport({
+    stationId,
+    vehiclesWaiting,
+    activeBays,
+  });
+  setReportFeedback(result.message, !result.ok);
+  if (result.ok) {
+    reportWaitingInput.value = '';
+    reportBaysInput.value = '';
+  }
+  reportSubmitBtn.disabled = false;
 }
 
 async function handleFormSubmit(event) {
@@ -396,5 +527,12 @@ if (typeof document !== 'undefined') {
     loadLocationAndStations();
   });
   vehicleForm.addEventListener('submit', handleFormSubmit);
+  if (reportPanel && isConfigured()) {
+    reportPanel.hidden = false;
+    magicLinkBtn.addEventListener('click', handleMagicLinkClick);
+    signOutBtn.addEventListener('click', handleSignOutClick);
+    reportForm.addEventListener('submit', handleReportSubmit);
+    refreshAuthUi();
+  }
   loadLocationAndStations();
 }

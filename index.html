@@ -155,6 +155,82 @@
         </table>
       </div>
     </section>
+
+    <section id="report-panel" class="card report-card" hidden>
+      <div class="section-header">
+        <h2>Help others: report a queue</h2>
+      </div>
+      <p class="form-hint">
+        Optional: share the current queue at a station. Only the station ID, counts, and timestamp are stored.
+      </p>
+
+      <div id="auth-signed-out" class="auth-row">
+        <div class="field auth-email-field">
+          <label for="report-email">Email for magic-link sign-in</label>
+          <input
+            id="report-email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+          />
+        </div>
+        <button id="magic-link-btn" type="button" class="btn btn-secondary">
+          Send magic link
+        </button>
+      </div>
+
+      <div id="auth-signed-in" class="auth-row" hidden>
+        <p class="signed-in-text">
+          Signed in as <strong id="signed-in-email"></strong>
+        </p>
+        <button id="sign-out-btn" type="button" class="btn btn-secondary">
+          Sign out
+        </button>
+      </div>
+
+      <form id="report-form" class="report-form" novalidate>
+        <div class="report-grid">
+          <div class="field">
+            <label for="report-station">Station</label>
+            <select id="report-station" name="stationId">
+              <option value="">Load nearby stations first</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="report-waiting">Vehicles waiting (0–60)</label>
+            <input
+              id="report-waiting"
+              name="vehiclesWaiting"
+              type="number"
+              min="0"
+              max="60"
+              step="1"
+              placeholder="e.g. 4"
+            />
+          </div>
+
+          <div class="field">
+            <label for="report-bays">Active bays (1–12)</label>
+            <input
+              id="report-bays"
+              name="activeBays"
+              type="number"
+              min="1"
+              max="12"
+              step="1"
+              placeholder="e.g. 3"
+            />
+          </div>
+        </div>
+
+        <p id="report-feedback" class="report-feedback" role="status" hidden></p>
+
+        <button id="report-submit-btn" type="submit" class="btn btn-primary" disabled>
+          Submit queue report
+        </button>
+      </form>
+    </section>
   </main>
 
   <footer class="app-footer">

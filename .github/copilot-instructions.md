@@ -17,6 +17,10 @@ FuelSense recommends the best fuel station for a driver: one the vehicle can act
 9. Never invent a distance or a wait time. If a route or queue value is unavailable, mark that station unavailable.
 10. Escape all OpenStreetMap text (station names) before putting it into innerHTML.
 11. Do not add npm dependencies. Use Node's built-in test runner.
+12. The Supabase JavaScript client may be loaded from the jsDelivr CDN at an exact pinned version (never `latest`), and a database may be used only for crowdsourced queue reports.
+13. Never store the user's location or coordinates; store only the station id, the queue counts, and a timestamp.
+14. Never use or commit the Supabase `service_role` key.
+15. If crowdsourced reports are unavailable, the app must fall back to simulated data and say so.
 
 ## Architecture
 
