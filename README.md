@@ -40,8 +40,6 @@ See [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) for the manual browser test che
 .
 ├── .devcontainer/
 │   └── devcontainer.json   # Node 20 dev container forwarding port 8080
-├── .github/
-│   └── copilot-instructions.md
 ├── docs/
 │   ├── MANUAL_TESTS.md     # Manual browser test checklist
 │   └── SPEC.md             # Full project specification
